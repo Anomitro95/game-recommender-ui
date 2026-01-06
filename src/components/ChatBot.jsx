@@ -50,6 +50,7 @@ const ChatBot = ({ gameCount }) => {
     }, [gameCount]);
 
     const handleFeedback = async (id, status) => {
+    try {
         await api.post(`/suggestions/feedback?suggestionId=${id}&status=${status}`);
         const remaining = pendingSuggestions.filter(p => p.id !== id);
         setPendingSuggestions(remaining);
@@ -58,7 +59,15 @@ const ChatBot = ({ gameCount }) => {
             hasStartedRef.current = false; 
             startSession();
         }
-    };
+        
+        // If the user clicked "Keep", refresh the backlog
+        if (status === 'ACCEPTED' && typeof onKeepGame === 'function') {
+            onKeepGame();
+        }
+    } catch (error) {
+        console.error('Error updating suggestion status:', error);
+    }
+};
 
     const sendMessage = async () => {
         if (!input.trim() || loading) return;
